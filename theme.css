@@ -188,3 +188,13 @@ body:not(.home) .random{display:inline-flex;align-items:center;gap:7px;color:#61
 @media(max-width:700px){.related .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 13px}.related h2{font-size:19px}.quiz .menu,.guide .menu{gap:8px}.all{font-size:13px}.quiz .bar,.guide .bar{gap:6px}body:not(.home) .random{font-size:13px;padding:8px 10px;gap:4px}body:not(.home) .random svg{width:16px}.quiz .logo,.guide .logo{font-size:19px}.related .card h3{font-size:15px}footer a{margin-left:10px}}
 @media(max-width:390px){body:not(.home) .random{font-size:0;padding:10px;gap:0}body:not(.home) .random svg{width:18px;height:18px}.home .filters button{padding-inline:2px;font-size:12px}.home .filters nav{gap:3px}}
 @media(max-width:360px){.home .filters{flex-wrap:wrap}.home .filters nav{justify-content:space-around}.home .filters nav button{font-size:12px;padding-inline:3px}.home .hero .lead{padding-left:10px}.home .lead .primary{font-size:12px;padding-inline:8px}.home .random{font-size:12px}.home .logo{font-size:19px}}
+
+.tile.second{--atlas:url("characters2.webp")}
+.home .fresh{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:14px;font-weight:650;color:#625977;letter-spacing:-.025em;line-height:1.45;padding:8px 10px 8px 9px;background:white;border-radius:12px;border:1px solid #e5e1ed;white-space:nowrap}
+.home .fresh .ico{width:17px;height:17px;stroke-width:2.4;border:1px solid #c8bfdc;border-radius:5px;stroke:transparent}
+.home .fresh[aria-pressed=true]{background:#f4efff;border-color:#b29af3;color:#613aca}
+.home .fresh[aria-pressed=true] .ico{background:#7046d8;border-color:#7046d8;stroke:white}
+.home .fresh:hover{border-color:#b29af3}
+.home .new{color:#a92a61;font-size:11px;letter-spacing:.02em;font-weight:800;background:#fff0f5;padding:2px 6px;border-radius:6px}
+@media(max-width:480px){.home .fresh{font-size:13px;padding-inline:8px}.home .fresh .ico{width:15px;height:15px}.home .new{font-size:10px;padding:2px 4px}}
+@media(max-width:350px){.home .heading{gap:5px}.home .heading h2,.home #count{font-size:18px}.home .fresh{font-size:12px}}

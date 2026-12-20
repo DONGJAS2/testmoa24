@@ -32,7 +32,12 @@ jobs:
             breakup.html spending.html lazy.html work.html chat.html ideal.html
             jealousy.html animal.html emotion.html island.html impression.html
             choice.html bestie.html app.js settings.js theme.css characters.webp
-            cover.webp star.svg ads.txt robots.txt sitemap.xml
+            cover.webp star.svg ads.txt robots.txt sitemap.xml characters2.webp
+            date.html reconcile.html lovelanguage.html crush.html
+            color.html recharge.html leader.html talent.html
+            groupchat.html travel.html advice.html roommate.html
+            cafe.html study.html hobby.html snack.html
+            fantasy.html power.html cat.html bookshop.html
           )
           for file in "${files[@]}"; do
             if [[ ! -s "$file" || ! -f "$file" || -L "$file" ]]; then

@@ -17,18 +17,14 @@ if(isLive){
  include('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+MOA.publisher,true);
 }
 
-const fileMode=location.protocol==='file:';
-if(fileMode)for(const a of document.querySelectorAll('a[href]')){
- const t=a.getAttribute('href'); if(!t.startsWith('http')&&/\/(#.*)?$/.test(t))a.setAttribute('href',t.replace(/\/(?=#|$)/,'/index.html'));
-}
 const isHub=document.body.classList.contains('home');
 if(!isHub){
  const currentSlug=JSON.parse($('data').textContent).slug;
  const options=MOA.slugs.filter(x=>x!==currentSlug);
  $('random').setAttribute('aria-label','랜덤 테스트');
- $('random').onclick=()=>location.assign('../'+options[Math.floor(Math.random()*options.length)]+'/'+(fileMode?'index.html':''));
+ $('random').onclick=()=>location.assign(options[Math.floor(Math.random()*options.length)]+'.html');
 }
-MOA.atlas='../characters.webp';
+const atlasFor = num => num > 20 ? 'characters2.webp' : 'characters.webp';
 
 (() => {
   function initHome() {
@@ -44,11 +40,32 @@ MOA.atlas='../characters.webp';
       5:'집순이 집돌이', 6:'친구 인상', 7:'썸 호감', 8:'헤어짐',
       9:'쇼핑 지갑', 10:'귀차니즘 귀찮음', 11:'회사 업무', 12:'답장 채팅 카톡',
       13:'이상형', 14:'질투심', 15:'동물', 16:'감수성 감정', 17:'생존',
-      18:'이미지', 19:'선택 결정장애', 20:'친구 단짝 베프'
+      18:'이미지', 19:'선택 결정장애', 20:'친구 단짝 베프',
+      21:'첫만남 소개팅 데이트코스 커플',
+      22:'다툼 싸움 화해 사과 갈등 해결 커플',
+      23:'연인 애정표현 선물 칭찬 감동 커플',
+      24:'썸남 썸녀 썸연락 카톡 답장 메시지 전화',
+      25:'퍼스널컬러 색깔 컬러 성격테스트 색상 물감',
+      26:'힐링 재충전 휴식 에너지 스트레스 해소',
+      27:'리더십 리더유형 팀장 팀플 직장 회사',
+      28:'적성 능력 특기 잠재력 직업',
+      29:'단체채팅 단체톡 카톡 단톡 친구 모임',
+      30:'여행지 여행메이트 해외여행 여행스타일 우정 단짝',
+      31:'고민상담 공감 경청 조언 위로 상담유형',
+      32:'자취 동거 기숙사 룸메 생활습관 친구 궁합',
+      33:'커피 라떼 음료 카페메뉴 추천 디저트',
+      34:'공부법 시험 학습유형 학생 집중',
+      35:'주말취미 여가 취향 추천 취미생활',
+      36:'야식추천 음식 메뉴 배달 먹거리 간식',
+      37:'판타지직업 이세계 모험 마법사 RPG 게임',
+      38:'슈퍼히어로 시간 공간 마법 능력 테스트',
+      39:'고양이테스트 동물 집사 냥이 냥냥 반려묘',
+      40:'심야서점 무인서점 책방 소설 독서 판타지'
     };
     const norm = str => str.normalize('NFC').toLowerCase().replace(/[\s·?.,!~]+/g,'');
     const keys = cards.map(card => norm(card.dataset.cat + ' ' + card.querySelector('h3').textContent + ' ' + (aliases[card.dataset.id] || '') + ' 테스트'));
-    let active = '전체', timer;
+    const fresh = $('#fresh');
+    let active = '전체', newOnly = false, timer;
     function readFavorites() {
       try {
         const ids = JSON.parse(localStorage.getItem(favoritesKey));
@@ -67,6 +84,7 @@ MOA.atlas='../characters.webp';
       filters.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === active)));
       saved.setAttribute('aria-label', '찜한 테스트 ' + favorites.size + '개');
       saved.title = '찜한 테스트 ' + favorites.size + '개';
+      fresh?.setAttribute('aria-pressed', String(newOnly));
       let total = 0;
       cards.forEach((card,i) => {
         const liked = favorites.has(card.dataset.id);
@@ -74,15 +92,16 @@ MOA.atlas='../characters.webp';
         heart.setAttribute('aria-pressed', String(liked));
         heart.setAttribute('aria-label', card.querySelector('h3').textContent + (liked ? ' 찜 해제' : ' 찜하기'));
         const include = active === '전체' || (savedOnly ? liked : card.dataset.cat === active);
-        card.hidden = !include || !terms.every(word => keys[i].includes(word));
+        card.hidden = !include || (newOnly && Number(card.dataset.id) <= 20) || !terms.every(word => keys[i].includes(word));
         if (!card.hidden) total++;
       });
-      $('#heading').textContent = terms.length ? '검색 결과' : savedOnly ? active : active + ' 테스트';
+      $('#heading').textContent = terms.length ? '검색 결과' : savedOnly ? active : active === '전체' && newOnly ? '신규 테스트' : active + ' 테스트';
       $('#count').textContent = String(total);
       empty.hidden = total > 0;
       if (!total) empty.querySelector('p').textContent = savedOnly && !favorites.size ?
         '아직 찜한 테스트가 없어요. 마음에 드는 테스트의 하트를 눌러 보세요.' : '조건에 맞는 테스트가 없어요. 다른 검색어나 카테고리를 골라 보세요.';
     }
+    fresh?.addEventListener('click', () => {newOnly = !newOnly; filter();});
     filters.forEach(b => b.addEventListener('click', () => {
       active = b === saved && active === '찜한 테스트' ? '전체' : b.dataset.filter;
       filter();
@@ -103,7 +122,7 @@ MOA.atlas='../characters.webp';
       });
     });
     $('#reset').addEventListener('click', () => {
-      active = '전체'; search.value = ''; filter(); filters[0].focus({preventScroll:true});
+      active = '전체'; newOnly = false; search.value = ''; filter(); filters[0].focus({preventScroll:true});
     });
     search.addEventListener('input', filter);
     search.addEventListener('keydown', e => {
@@ -280,7 +299,8 @@ const base = location.protocol==='file:' || isLive ? document.querySelector('lin
 const indexed=d.id===14||d.id===19;
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const typeTags=id=>d.axes.map((pair,k)=>pair[(id>>(2-k))&1]);
-const imageFor=(id,t=d.id)=>t===15?[1,11,15,4,7,12,17,14][id]:t===1?[18,17,1,12,13,7,20,16][id]:[1,2,3,4,5,6,7,11,12,13,15,16,17,18,20][(id*7+t-1)%15];
+const portraits=[[33,29,35,27,21,36,25,22],[23,31,24,29,34,21,4,33],[26,21,20,1,33,7,27,23],[24,31,18,16,12,29,25,23],[15,34,38,21,39,40,30,25],[30,39,27,29,40,5,32,26],[27,38,33,28,34,11,29,31],[34,28,40,39,4,18,35,32],[29,27,24,4,18,3,12,28],[30,38,18,17,27,3,29,15],[31,29,34,28,26,6,4,40],[32,4,36,26,33,34,30,29],[33,25,30,3,26,40,21,35],[34,27,4,11,3,29,28,38],[35,25,16,29,18,3,38,15],[19,33,28,38,26,4,27,36],[37,40,38,34,27,26,28,3],[26,38,22,28,37,30,32,29],[15,2,39,25,2,25,15,39],[23,40,35,18,34,37,25,4]];
+const imageFor=(id,t=d.id)=>t>20?portraits[t-21][id]:t===15?[1,11,15,4,7,12,17,14][id]:t===1?[18,17,1,12,13,7,20,16][id]:[1,2,3,4,5,6,7,11,12,13,15,16,17,18,20][(id*7+t-1)%15];
 function score(a){
  if(a.length!==12||!a.every(x=>x===0||x===1))throw Error('답변이 부족해요.');
  let id=0;
@@ -292,7 +312,8 @@ function score(a){
 }
 function tile(num){
  const [x,y,w,h]=MOA.rects[num-1];
- return '<span class="tile" aria-hidden="true" style="--w:'+140200/w+'%;--h:'+112200/h+'%;--x:'+100*x/(1402-w)+'%;--y:'+100*y/(1122-h)+'%"></span>';
+ const [W,H]=MOA.atlasSizes[num>20?1:0];
+ return '<span class="tile'+(num>20?' second':'')+'" aria-hidden="true" style="--w:'+100*W/w+'%;--h:'+100*H/h+'%;--x:'+100*x/(W-w)+'%;--y:'+100*y/(H-h)+'%"></span>';
 }
 function fragment({id,n}){return '#r='+id+(indexed&&Number.isInteger(n)?'-'+n:'')}
 function readHash(hash){
@@ -364,7 +385,7 @@ function showResult(result,shared){
    this.disabled=true;
    try{
      if(!savedURL){
-       const image=new Image();image.src=MOA.atlas;await image.decode();
+       const image=new Image();image.src=atlasFor(img);await image.decode();
        const png=await makeCard({title:d.title,name,desc,tags,image,rect:MOA.rects[img-1],note});
        if(!this.isConnected)return;
        savedURL=URL.createObjectURL(png);
