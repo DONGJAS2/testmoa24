@@ -1,0 +1,20 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>페이지 방문 통계</title></head><body><script>(function count(cfg) {
+  if(location.origin!==cfg.origin||location.search||location.hash||window.top===window.self)return;
+  const frame=window.frameElement;
+  if(!frame||!frame.isConnected||frame.dataset.statsAllowed!=='yes'||parent.location.origin!==cfg.origin)return;
+  const canonical=frame.dataset.canonical;
+  if(typeof canonical!=='string'||!canonical.startsWith(cfg.origin+'/'))return;
+  const slug=canonical.slice(cfg.origin.length+1);
+  if(!Object.hasOwn(cfg.titles,slug))return;
+  if(parent.document.querySelector('link[rel="canonical"]')?.href!==canonical)return;
+  try{if(localStorage.getItem(cfg.brand+'-visit-stats-v1')==='no')return}catch{}
+  const page={page_title:cfg.titles[slug],page_location:canonical,page_referrer:'',ignore_referrer:true};
+  window.dataLayer=[];
+  const gtag=window.gtag=function(){dataLayer.push(arguments)};
+  gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  gtag('set',{...page,send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+  gtag('js',new Date());
+  gtag('config',cfg.id,{...page,send_page_view:false,cookie_domain:'none',cookie_path:'/',cookie_expires:15552000,cookie_update:false,cookie_flags:'SameSite=Lax;Secure'});
+  gtag('event','page_view',{...page,send_to:cfg.id});
+  const tag=document.createElement('script');tag.async=true;tag.referrerPolicy='no-referrer';tag.src='https://www.googletagmanager.com/gtag/js?id='+cfg.id;document.head.append(tag);
+})({"id":"G-WFMEGWPPKM","brand":"테스트모아24","mode":"개별 선택과 결과 유형","origin":"https://testmoa24.com","publisher":"ca-pub-9264947296424606","titles":{"craft-workshop":"원데이 클래스 작업 취향 테스트 | 테스트모아24","morning-routine":"하루 시작 준비 취향 테스트 | 테스트모아24","comic-role":"만화 한 컷 창작 역할 테스트 | 테스트모아24","museum-route":"미술관 관람 스타일 테스트 | 테스트모아24","playlist-style":"플레이리스트 만드는 방식 테스트 | 테스트모아24","workspace-style":"작업 공간 꾸미기 취향 테스트 | 테스트모아24","home-project":"집안 작은 프로젝트 진행 유형 | 테스트모아24","grocery-route":"장보기 동선 스타일 테스트 | 테스트모아24","neighborhood-walk":"동네 산책 탐험 유형 | 테스트모아24","reading-club":"독서 모임에서 나의 역할은? | 테스트모아24","rainy-day":"비 오는 날 여가 취향 테스트 | 테스트모아24","stationery-style":"문구·필기 도구 취향 | 테스트모아24","postcard-designer":"엽서 디자인 유형 테스트 | 테스트모아24","home-decor":"집 안 분위기 연출 취향 | 테스트모아24","photo-archive":"사진 기록 정리 스타일 테스트 | 테스트모아24","picnic-plan":"피크닉 준비 스타일 테스트 | 테스트모아24","boardgame-role":"보드게임 역할 테스트 | 테스트모아24","lighthouse-story":"등대 지기의 상상 역할 테스트 | 테스트모아24","library-pick":"도서관 책 고르는 취향 테스트 | 테스트모아24","robot-helper":"나만의 상상 로봇 조수 유형 | 테스트모아24","space-station":"우주 정거장 상상 속 역할 | 테스트모아24","miniature-town":"미니어처 마을 만들기 역할 | 테스트모아24","train-mystery":"추리 소설 속 관찰 역할 | 테스트모아24","festival-booth":"작은 축제 부스 기획 취향 | 테스트모아24","secret-garden":"비밀 정원 꾸미기 유형 | 테스트모아24","gift-wrap":"선물 포장 취향 테스트 | 테스트모아24","window-shopping":"전시 쇼윈도 구경 스타일 | 테스트모아24","feedback-style":"친구와 피드백 나누는 스타일 | 테스트모아24","cook-together":"함께 요리할 때 내 역할은? | 테스트모아24","time-capsule":"타임캡슐에 남길 기록 유형 | 테스트모아24"}});</script></body></html>
