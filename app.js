@@ -7,22 +7,16 @@ function notify(message){
   messageTimer=setTimeout(()=>$('status').textContent='',3300);
 }
 const isLive=location.protocol==='https:'&&/^(?:[a-z0-9-]+\.)*testmoa24\.com$/.test(location.hostname);
-function track(event,quiz){if(isLive&&typeof window.gtag==='function')window.gtag('event',event,{quiz_id:quiz,page_location:location.origin+location.pathname});}
-if(isLive){
- const include=(src,advert)=>{const node=document.createElement('script');node.async=true;node.src=src;if(advert)node.crossOrigin='anonymous';document.head.append(node)};
- window.dataLayer=window.dataLayer||[];
- window.gtag=function(){window.dataLayer.push(arguments)};
- window.gtag('js',new Date());window.gtag('config',MOA.ga,{page_location:location.origin+location.pathname});
- include('https://www.googletagmanager.com/gtag/js?id='+MOA.ga);
- include('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+MOA.publisher,true);
-}
+// Consent-based visit measurement stays isolated from quiz answers in a same-origin iframe.
+if(isLive){const script=document.createElement('script');script.src='/moa-stats.js?v=2';script.defer=true;document.head.append(script);}
+function track(){/* Answers, starts and outcomes are not sent. Page visits are measured only after consent. */}
 
 const isHub=document.body.classList.contains('home');
 if(!isHub){
- const currentSlug=JSON.parse($('data').textContent).slug;
+ const currentSlug=$('data') ? JSON.parse($('data').textContent).slug : '';
  const options=MOA.slugs.filter(x=>x!==currentSlug);
- $('random').setAttribute('aria-label','랜덤 테스트');
- $('random').onclick=()=>location.assign(options[Math.floor(Math.random()*options.length)]+'.html');
+ if($('random')){ $('random').setAttribute('aria-label','랜덤 테스트');
+ $('random').onclick=()=>location.assign(options[Math.floor(Math.random()*options.length)]+'.html'); }
 }
 const atlasFor = num => num > 20 ? 'characters2.webp' : 'characters.webp';
 
@@ -63,7 +57,8 @@ const atlasFor = num => num > 20 ? 'characters2.webp' : 'characters.webp';
       40:'심야서점 무인서점 책방 소설 독서 판타지'
     };
     const norm = str => str.normalize('NFC').toLowerCase().replace(/[\s·?.,!~]+/g,'');
-    const keys = cards.map(card => norm(card.dataset.cat + ' ' + card.querySelector('h3').textContent + ' ' + (aliases[card.dataset.id] || '') + ' 테스트'));
+    const keys = cards.map(card => norm(card.textContent + ' ' + card.dataset.cat + ' ' + (aliases[card.dataset.id] || '') + ' 테스트'));
+    const questionLength=$('#questionLength');
     const fresh = $('#fresh');
     let active = '전체', newOnly = false, timer;
     function readFavorites() {
@@ -92,7 +87,8 @@ const atlasFor = num => num > 20 ? 'characters2.webp' : 'characters.webp';
         heart.setAttribute('aria-pressed', String(liked));
         heart.setAttribute('aria-label', card.querySelector('h3').textContent + (liked ? ' 찜 해제' : ' 찜하기'));
         const include = active === '전체' || (savedOnly ? liked : card.dataset.cat === active);
-        card.hidden = !include || (newOnly && Number(card.dataset.id) <= 20) || !terms.every(word => keys[i].includes(word));
+        const lengthMatches=!questionLength?.value || (Number(card.dataset.id)>40 ? '5' : '12')===questionLength.value;
+        card.hidden = !include || !lengthMatches || (newOnly && Number(card.dataset.id) <= 20) || !terms.every(word => keys[i].includes(word));
         if (!card.hidden) total++;
       });
       $('#heading').textContent = terms.length ? '검색 결과' : savedOnly ? active : active === '전체' && newOnly ? '신규 테스트' : active + ' 테스트';
@@ -122,9 +118,11 @@ const atlasFor = num => num > 20 ? 'characters2.webp' : 'characters.webp';
       });
     });
     $('#reset').addEventListener('click', () => {
-      active = '전체'; newOnly = false; search.value = ''; filter(); filters[0].focus({preventScroll:true});
+      active = '전체'; newOnly = false; search.value = ''; if(questionLength)questionLength.value=''; filter(); filters[0].focus({preventScroll:true});
     });
     search.addEventListener('input', filter);
+    questionLength?.addEventListener('change',filter);
+    $('#clearFilters')?.addEventListener('click',()=>{active='전체';newOnly=false;search.value='';if(questionLength)questionLength.value='';filter();search.focus();});
     search.addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.isComposing) {
         e.preventDefault();
@@ -133,7 +131,8 @@ const atlasFor = num => num > 20 ? 'characters2.webp' : 'characters.webp';
       }
     });
     $('#random').addEventListener('click', () => {
-      const links = cards.map(c => c.querySelector('a[href]')).filter(Boolean);
+      const visibleCards=cards.filter(c=>!c.hidden);
+      const links = (visibleCards.length?visibleCards:cards).map(c => c.querySelector('a[href]')).filter(Boolean);
       if (links.length) location.assign(links[Math.floor(Math.random() * links.length)].href);
     });
     window.addEventListener('storage', e => {
@@ -363,7 +362,15 @@ function question(){
 function comparison(me,other){
  const f=typeTags(other.id),g=typeTags(me.id),same=f.filter((s,k)=>s===g[k]).length;
  const advice=['서로 다른 취향을 한 가지씩 골라 번갈아 경험해 보면 어때요?','둘 다 고른 한 가지가 오늘의 대화 주제예요. 서로 다른 두 선택도 들어 보세요.','둘이 다르게 고른 한 가지, 그때 무슨 생각을 했는지 물어보세요.','세 가지 기준이 모두 같아요. 고른 이유까지 같았는지 이야기해 보세요.'];
- return '<section class="compare"><h2>우리의 공통점은 3개 중 '+same+'개</h2><p>친구는 ‘'+esc(d.results[other.id][0])+'’ 유형이에요.</p><table><thead><tr><th>나</th><th>친구</th><th>비교</th></tr></thead><tbody>'+g.map((s,i)=>'<tr><td>'+esc(s)+'</td><td>'+esc(f[i])+'</td><td>'+(s===f[i]?'같아요':'달라요')+'</td></tr>').join('')+'</tbody></table><p>'+advice[same]+'</p></section>';
+ return '<section class="compare"><h2>선택 기준의 공통점은 3개 중 '+same+'개</h2><p>친구는 ‘'+esc(d.results[other.id][0])+'’ 유형이에요.</p><table><thead><tr><th>나</th><th>친구</th><th>비교</th></tr></thead><tbody>'+g.map((s,i)=>'<tr><td>'+esc(s)+'</td><td>'+esc(f[i])+'</td><td>'+(s===f[i]?'같아요':'달라요')+'</td></tr>').join('')+'</tbody></table><p>'+advice[same]+'</p></section>';
+}
+function resultBasis(result,shared){
+ const intro='<p>이 결과는 이 테스트의 창작된 분류 기준으로 계산한 선택 요약입니다. 심리 진단, 능력 평가, 관계의 적합성 점수가 아닙니다.</p>';
+ if(shared||a.length!==12)return '<section class="answer-basis"><h2>결과를 읽는 법</h2>'+intro+'<p>공유된 링크에는 유형만(일부는 합계 포함) 담겨 있어 개별 응답과 동점 여부는 알 수 없어요.</p><a href="guide-result.html">결과 활용 가이드 →</a></section>';
+ return '<section class="answer-basis"><h2>답변이 결과가 된 과정</h2>'+intro+'<dl>'+d.axes.map((pair,k)=>{
+  const one=a[k]+a[k+3]+a[k+6]+a[k+9],zero=4-one;
+  return '<div><dt>'+esc(pair[0])+' / '+esc(pair[1])+'</dt><dd>'+zero+'문항 / '+one+'문항'+(one===2?' (동점: 첫 응답 기준으로 유형 결정)':'')+'</dd></div>';
+ }).join('')+'</dl><p>각 기준당 네 문항 중 더 많이 고른 방향을 유형에 반영했어요. 상황에 따라 달라질 수 있으며 점수가 높다고 더 좋은 것은 아니에요.</p><a href="guide-result.html">결과 활용 가이드 →</a></section>';
 }
 function showResult(result,shared){
  now=result;
@@ -373,9 +380,9 @@ function showResult(result,shared){
  const similar=id^1,opposite=id^7;
  stageView('<section class="result"><span class="pill">'+(shared?'공유받은 결과':'나의 결과')+' · '+esc(d.title)+'</span>'+tile(img)+'<h1>'+esc(name)+'</h1>'+(note?'<p class="score">'+note+'</p>':'')+'<div class="chips">'+tags.map(t=>'<span>#'+esc(t)+'</span>').join('')+'</div><p>'+esc(desc)+'</p>'+
  (shared?'<button class="primary" id="compare" style="margin-top:20px">나도 해보고 친구와 비교하기 '+icon('arr')+'</button>':friend?comparison(result,friend):'')+
- '<div class="tip"><h2>오늘의 작은 제안</h2><p>'+esc(tip)+'</p></div>'+
+ '<div class="tip"><h2>오늘의 작은 제안</h2><p>'+esc(tip)+'</p></div>'+resultBasis(result,shared)+
  '<button id="share" class="primary">'+icon('share')+(shared?'이 결과 공유하기':'내 결과 공유하기')+'</button><div class="actions"><button class="sub" id="copy">'+icon('link')+'결과 링크 복사</button><button class="sub" id="save">'+icon('save')+'결과 카드 저장</button></div><div id="saveview" class="saveview" hidden></div><p class="caption">링크에 '+(indexed?'유형과 지수가':'유형이')+' 담겨요. 친구가 테스트하면 두 유형을 비교할 수 있어요.</p>'+
- '<section class="matches"><h2>유형별 케미</h2><h3><span>잘 맞는 유형</span>'+esc(d.results[similar][0])+'</h3><p>두 가지 성향이 같아요. ‘'+esc(tags[0])+'’, ‘'+esc(tags[1])+'’ 모두 잘 통하겠어요.</p><h3><span>조율이 필요한 유형</span>'+esc(d.results[opposite][0])+'</h3><p>세 가지 성향이 모두 달라요. ‘'+esc(tags[2])+'’ 또는 ‘'+esc(typeTags(opposite)[2])+'’ 중 어떤 쪽이 편한지 서로 물어봐요.</p></section>'+
+ '<section class="matches"><h2>유형 차이로 시작하는 대화</h2><h3><span>두 기준이 같은 유형</span>'+esc(d.results[similar][0])+'</h3><p>두 가지 성향이 같아요. ‘'+esc(tags[0])+'’, ‘'+esc(tags[1])+'’ 선택이 비슷해요. 실제로도 이유가 비슷한지 물어보세요.</p><h3><span>세 기준이 다른 유형</span>'+esc(d.results[opposite][0])+'</h3><p>세 가지 성향이 모두 달라요. ‘'+esc(tags[2])+'’ 또는 ‘'+esc(typeTags(opposite)[2])+'’ 중 어떤 쪽이 편한지 서로 물어봐요.</p></section>'+
  '<button class="plain" id="again">'+(shared?'혼자 테스트하기':'다시 테스트하기')+'</button><button class="plain" id="exit">처음으로</button></section>');
  if(shared)$('compare').onclick=()=>begin(result);
  $('again').onclick=()=>begin();$('exit').onclick=home;
