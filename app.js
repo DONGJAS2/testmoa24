@@ -7,9 +7,15 @@ function notify(message){
   messageTimer=setTimeout(()=>$('status').textContent='',3300);
 }
 const isLive=location.protocol==='https:'&&/^(?:[a-z0-9-]+\.)*testmoa24\.com$/.test(location.hostname);
-// Consent-based visit measurement stays isolated from quiz answers in a same-origin iframe.
-if(isLive){const script=document.createElement('script');script.src='/moa-stats.js?v=2';script.defer=true;document.head.append(script);}
-function track(){/* Answers, starts and outcomes are not sent. Page visits are measured only after consent. */}
+function track(event,quiz){if(isLive&&typeof window.gtag==='function')window.gtag('event',event,{quiz_id:quiz,page_location:location.origin+location.pathname});}
+if(isLive){
+ const include=(src,advert)=>{const node=document.createElement('script');node.async=true;node.src=src;if(advert)node.crossOrigin='anonymous';document.head.append(node)};
+ window.dataLayer=window.dataLayer||[];
+ window.gtag=function(){window.dataLayer.push(arguments)};
+ window.gtag('js',new Date());window.gtag('config',MOA.ga,{page_location:location.origin+location.pathname});
+ include('https://www.googletagmanager.com/gtag/js?id='+MOA.ga);
+ include('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+MOA.publisher,true);
+}
 
 const isHub=document.body.classList.contains('home');
 if(!isHub){
